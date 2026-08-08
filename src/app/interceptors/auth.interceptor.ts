@@ -15,9 +15,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     });
     return next(authReq).pipe(
       catchError((error) => {
+        console.log(error);
         if (error.status == 401) {
           authService.removeToken();
-          router.parseUrl('/sign-in');
+          router.navigate(['/sign-in']);
         }
         throw error;
       }),

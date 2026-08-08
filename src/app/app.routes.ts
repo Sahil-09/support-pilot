@@ -16,6 +16,11 @@ export const routes: Routes = [
             (m) => m.DocumentsListing,
           ),
       },
+      {
+        path: 'feedback/:id',
+        loadComponent: () =>
+          import('./pages/feedback-page/feedback-page').then((m) => m.FeedbackPage),
+      },
     ],
     canActivate: [authGuard],
   },
