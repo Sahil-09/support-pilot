@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { ApiClient } from '../api-client';
 
 // Define a basic response interface
 interface AuthResponse {
@@ -12,26 +13,21 @@ interface AuthResponse {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = environment.API_URL;
   private tokenKey = 'authToken';
-
-  constructor(private http: HttpClient) {}
+  constructor(private apiClient: ApiClient) {
+  }
 
   signUp(userData: any): Observable<AuthResponse> {
-    const url = `${this.apiUrl}/auth/sign-up`;
-    return this.http.post<AuthResponse>(url, userData).pipe(
-      tap(response => this.setToken(response.accessToken))
-    );
+    return this.apiClient.signUp(userData)
+      .pipe(tap((response:AuthResponse) => this.setToken(response.accessToken)));
   }
 
   signIn(credentials: any): Observable<AuthResponse> {
-    const url = `${this.apiUrl}/auth/sign-in`;
-    return this.http.post<AuthResponse>(url, credentials).pipe(
-      tap(response => this.setToken(response.accessToken))
-    );
+    return this.apiClient.signIn(credentials)
+      .pipe(tap((response:AuthResponse) => this.setToken(response.accessToken)));
   }
 
   // Token management methods

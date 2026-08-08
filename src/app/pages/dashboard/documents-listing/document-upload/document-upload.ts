@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TitleCasePipe } from '@angular/common'; // TitleCasePipe is used in the template
+import { TitleCasePipe } from '@angular/common';
+import { ApiClient } from '../../../../api-client'; // TitleCasePipe is used in the template
 
 interface FileData {
   file: File;
@@ -19,18 +20,17 @@ interface FileData {
 })
 export class DocumentUpload {
   selectedFiles: FileData[] = [];
-  
-  constructor() {}
+  constructor(private apiClient:ApiClient) {}
 
   onFileSelected(event: Event | DragEvent): void {
     let files: FileList | null = null;
-    
+
     if (event instanceof DragEvent && event.dataTransfer) {
       files = event.dataTransfer.files;
     } else if (event.target instanceof HTMLInputElement && event.target.files) {
       files = event.target.files;
     }
-    
+
     if (files && files.length > 0) {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
@@ -59,6 +59,7 @@ export class DocumentUpload {
     }
 
     console.log('Starting upload for:', this.selectedFiles.map(f => f.name));
+    const data = new FormData()
     this.selectedFiles.forEach(fileData => {
       if (fileData.status === 'pending' || fileData.status === 'error') {
         fileData.status = 'uploading';
@@ -71,11 +72,15 @@ export class DocumentUpload {
             clearInterval(interval);
             fileData.status = 'complete';
           }
+          data.append('files',fileData.file)
         }, 100);
       }
     });
+    this.apiClient.ingestDocuments(data).subscribe((el)=>{
+      console.log(el);
+    })
   }
-  
+
   formatBytes(bytes: number, decimals: number = 2): string {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
