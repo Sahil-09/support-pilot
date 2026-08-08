@@ -1,5 +1,84 @@
-<p>documents-listing works!</p>
-<button (click)="openModal()"
-        class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
-  Upload Documents
-</button>
+<div class="p-4">
+  <div class="flex justify-between mb-4">
+    <a routerLink="/" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium mb-4 block">
+      &larr; Back to Dashboard
+    </a>
+      <button (click)="openModal()"
+              class="cursor-pointer rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
+        Upload Documents
+      </button>
+  </div>
+
+  <div class="flow-root">
+    <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+      <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+        <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+          <table class="min-w-full divide-y divide-gray-300">
+            <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Document
+                Name
+              </th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Size</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Uploaded By</th>
+              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Uploaded Date</th>
+              <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                <span class="sr-only">Access</span>
+              </th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 bg-white">
+            <tr *ngFor="let document of documents()">
+              <td
+                class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ document.fileName }}
+              </td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ formatBytes(document.fileSize) }}</td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm">
+                <ng-container *ngIf="document.processingStatus === 'PROCESSING' && document.progress; else statusBadge">
+                  <div class="w-24">
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div class="bg-indigo-600 h-2 rounded-full" [style.width.%]="document.progress"></div>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1 text-center">{{ document.progress }}%</div>
+                  </div>
+                </ng-container>
+                <ng-template #statusBadge>
+                    <span [ngClass]="{
+                      'bg-green-100 text-green-800 ring-green-500/10': document.processingStatus === 'COMPLETED',
+                      'bg-gray-100 text-gray-800 ring-gray-500/10': document.processingStatus === 'PENDING',
+                      'bg-red-100 text-red-800 ring-red-500/10': document.processingStatus === 'FAILED'
+                    }" class="inline-flex items-center rounded-sm px-2 py-1 text-xs font-medium ring-1 ring-inset">
+                      {{ document.processingStatus }}
+                    </span>
+                </ng-template>
+              </td>
+              <td
+                class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ document?.user?.fullName }}
+              </td>
+              <td
+                class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ document.createdAt | date:'yyyy-MM-dd HH:mm' }}
+              </td>
+              <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                <div class="text-indigo-600 hover:text-indigo-900 cursor-pointer" title="Download {{ document.fileName }}" (click)="downloadFile(document.id,document.fileName)">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                    <path
+                      d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.295a.75.75 0 00-1.06 1.06l4.25 4.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 00-1.06-1.06l-2.805 2.805V2.75z" />
+                    <path
+                      d="M14.25 12.75a.75.75 0 000 1.5H16A2.25 2.25 0 0118.25 16v1.25A2.25 2.25 0 0116 19.5H4A2.25 2.25 0 011.75 17.25V16A2.25 2.25 0 014 13.75h1.75a.75.75 0 000-1.5H4a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h12c.414 0 .75-.336.75-.75v-1.5a.75.75 0 00-.75-.75h-1.75z" />
+                  </svg>
+                  <span class="sr-only">Download {{ document.fileName }}</span>
+                </div>
+              </td>
+            </tr>
+            <!-- Empty state: show only if there are no documents -->
+            <tr *ngIf="documents().length === 0">
+              <td colspan="5" class="py-10 text-center text-sm text-gray-500">No documents uploaded yet.</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

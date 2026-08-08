@@ -2,14 +2,14 @@ import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
-import { ApiClient } from '../../../../api-client'; // TitleCasePipe is used in the template
+import { ApiClient } from '../../../../api-client';
+import { MatDialogRef } from '@angular/material/dialog'; // TitleCasePipe is used in the template
 
 interface FileData {
   file: File;
   name: string;
   size: number;
-  status: 'pending' | 'uploading' | 'complete' | 'error';
-  progress: number;
+  status: string;
 }
 
 @Component({
@@ -20,7 +20,11 @@ interface FileData {
 })
 export class DocumentUpload {
   selectedFiles: FileData[] = [];
-  constructor(private apiClient:ApiClient) {}
+  isLoading=false
+  constructor(
+    private apiClient: ApiClient,
+    private matDialogRef: MatDialogRef<DocumentUpload>,
+  ) {}
 
   onFileSelected(event: Event | DragEvent): void {
     let files: FileList | null = null;
@@ -35,20 +39,19 @@ export class DocumentUpload {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         // Prevent duplicate file selection for simplicity in this exercise
-        if (!this.selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
-            this.selectedFiles.push({
-              file: file,
-              name: file.name,
-              size: file.size,
-              status: 'pending',
-              progress: 0
-            });
+        if (!this.selectedFiles.some((f) => f.name === file.name && f.size === file.size)) {
+          this.selectedFiles.push({
+            file: file,
+            name: file.name,
+            size: file.size,
+            status: 'ready',
+          });
         }
       }
     }
     // Clear the input value so the same file can be selected again if needed
     if (event.target instanceof HTMLInputElement) {
-        event.target.value = '';
+      event.target.value = '';
     }
   }
 
@@ -58,30 +61,20 @@ export class DocumentUpload {
       return;
     }
 
-    console.log('Starting upload for:', this.selectedFiles.map(f => f.name));
-    const data = new FormData()
-    this.selectedFiles.forEach(fileData => {
-      if (fileData.status === 'pending' || fileData.status === 'error') {
-        fileData.status = 'uploading';
-        // Simulate upload progress
-        let progress = 0;
-        const interval = setInterval(() => {
-          progress += 10;
-          fileData.progress = progress;
-          if (progress >= 100) {
-            clearInterval(interval);
-            fileData.status = 'complete';
-          }
-          data.append('files',fileData.file)
-        }, 100);
-      }
+    const data = new FormData();
+    this.selectedFiles.forEach((fileData) => {
+      data.append('files', fileData.file, fileData.name);
     });
-    this.apiClient.ingestDocuments(data).subscribe((el)=>{
-      console.log(el);
-    })
+    this.isLoading=true;
+    this.apiClient.ingestDocuments(data).subscribe((el) => {
+      this.isLoading = false;
+      this.matDialogRef.close({ isRefresh: !!this.selectedFiles?.length });
+    },(err)=>{
+      this.isLoading = false;
+    });
   }
 
-  formatBytes(bytes: number, decimals: number = 2): string {
+  formatBytes(bytes: number, decimals: number = 1): string {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;

@@ -1,2 +1,87 @@
-<p>Dashboard works!</p>
-<a routerLink="documents">Documents</a>
+<div class="p-4">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Feedbacks Dashboard</h1>
+    <a routerLink="documents" class="text-indigo-600 hover:text-indigo-900 text-sm font-semibold">Go to Documents
+      &rarr;</a>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-5 mb-8">
+    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
+      <dt class="text-sm font-medium text-gray-500 truncate">Total Feedbacks</dt>
+      <dd class="mt-1 text-3xl font-semibold text-gray-900">{{ stats.total }}</dd>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
+      <dt class="text-sm font-medium text-gray-500 truncate text-green-600">Positive</dt>
+      <dd class="mt-1 text-3xl font-semibold text-green-600">{{ stats.positive }}</dd>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
+      <dt class="text-sm font-medium text-gray-500 truncate text-red-600">Negative</dt>
+      <dd class="mt-1 text-3xl font-semibold text-red-600">{{ stats.negative }}</dd>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
+      <dt class="text-sm font-medium text-gray-500 truncate text-gray-600">Neutral</dt>
+      <dd class="mt-1 text-3xl font-semibold text-gray-600">{{ stats.neutral }}</dd>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
+      <dt class="text-sm font-medium text-gray-500 truncate text-purple-600">AI Analyzed</dt>
+      <dd class="mt-1 text-3xl font-semibold text-purple-600">{{ stats.aiAnalyzed }}</dd>
+    </div>
+  </div>
+
+  <!-- Feedbacks Listing -->
+  <div class="flow-root mt-8">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">Latest Feedbacks</h2>
+    <div class="overflow-x-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+      <table class="min-w-full divide-y divide-gray-300">
+        <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">ID</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Subject</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Sentiment</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Analysis Status</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
+          <th scope="col" class="relative py-3.5 pl-3 pr-4 text-center sm:pr-6">Action</th>
+        </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 bg-white">
+        <tr *ngFor="let feedback of feedbacks">
+          <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ feedback.id }}</td>
+          <td class="max-w-xs truncate text-sm text-gray-500 px-3 py-4" [title]="feedback.title">{{ feedback.title }}
+          </td>
+          <td class="whitespace-nowrap px-3 py-4 text-sm">
+            @if (feedback.sentiment) {
+              <span [ngClass]="{
+                  'bg-green-100 text-green-800 ring-green-500/10': feedback.sentiment === 'POSITIVE',
+                  'bg-red-100 text-red-800 ring-red-500/10': feedback.sentiment === 'NEGATIVE',
+                  'bg-gray-100 text-gray-800 ring-gray-500/10': feedback.sentiment === 'NEUTRAL'
+                }" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset">
+                {{ feedback.sentiment }}
+              </span>
+            }
+          </td>
+          <td class="whitespace-nowrap px-3 py-4 text-sm">
+                <span [ngClass]="{
+                    'bg-purple-100 text-purple-800 ring-purple-500/10': !!feedback.analyze,
+                    'bg-yellow-100 text-yellow-800 ring-yellow-500/10': !feedback.analyze
+                  }" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset">
+                  {{ feedback.analyze ? 'ANALYZED' : 'PENDING' }}
+                </span>
+          </td>
+          <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ feedback.createdAt | date:'yyyy-MM-dd' }}
+          </td>
+          <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-center text-sm font-medium sm:pr-6">
+            <a [routerLink]="['/feedback', feedback.id]" class="text-indigo-600 hover:text-indigo-900">
+              View<span class="sr-only">, {{ feedback.title }}</span>
+            </a>
+          </td>
+        </tr>
+        <!-- Empty state if no feedbacks -->
+        <tr *ngIf="feedbacks.length === 0">
+          <td colspan="6" class="py-10 text-center text-sm text-gray-500">No feedbacks found.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
