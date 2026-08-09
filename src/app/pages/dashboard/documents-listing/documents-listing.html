@@ -1,84 +1,93 @@
-<div class="p-4">
-  <div class="flex justify-between mb-4">
-    <a routerLink="/" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium mb-4 block">
-      &larr; Back to Dashboard
+<div class="p-lg md:p-xl max-w-[1440px] mx-auto">
+  <!-- Header Section -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-xl gap-md">
+    <a routerLink="/" class="inline-flex items-center gap-xs text-secondary hover:text-primary transition-colors font-label-md text-label-md group cursor-pointer">
+      <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-1 transition-transform">arrow_back</span>
+      Back to Dashboard
     </a>
-      <button (click)="openModal()"
-              class="cursor-pointer rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
-        Upload Documents
-      </button>
+    <button (click)="openModal()" class="bg-secondary text-on-secondary hover:bg-secondary-container hover:text-on-secondary-container transition-colors duration-200 px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-sm shadow-sm active:scale-95 disabled:opacity-50">
+      <span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+      Upload Documents
+    </button>
   </div>
 
-  <div class="flow-root">
-    <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-      <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-        <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-          <table class="min-w-full divide-y divide-gray-300">
-            <thead class="bg-gray-50">
-            <tr>
-              <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Document
-                Name
-              </th>
-              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Size</th>
-              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
-              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Uploaded By</th>
-              <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Uploaded Date</th>
-              <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                <span class="sr-only">Access</span>
-              </th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200 bg-white">
-            <tr *ngFor="let document of documents()">
-              <td
-                class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ document.fileName }}
-              </td>
-              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ formatBytes(document.fileSize) }}</td>
-              <td class="whitespace-nowrap px-3 py-4 text-sm">
-                <ng-container *ngIf="document.processingStatus === 'PROCESSING' && document.progress; else statusBadge">
-                  <div class="w-24">
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                      <div class="bg-indigo-600 h-2 rounded-full" [style.width.%]="document.progress"></div>
-                    </div>
-                    <div class="text-xs text-gray-500 mt-1 text-center">{{ document.progress }}%</div>
-                  </div>
-                </ng-container>
-                <ng-template #statusBadge>
-                    <span [ngClass]="{
-                      'bg-green-100 text-green-800 ring-green-500/10': document.processingStatus === 'COMPLETED',
-                      'bg-gray-100 text-gray-800 ring-gray-500/10': document.processingStatus === 'PENDING',
-                      'bg-red-100 text-red-800 ring-red-500/10': document.processingStatus === 'FAILED'
-                    }" class="inline-flex items-center rounded-sm px-2 py-1 text-xs font-medium ring-1 ring-inset">
-                      {{ document.processingStatus }}
-                    </span>
-                </ng-template>
-              </td>
-              <td
-                class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ document?.user?.fullName }}
-              </td>
-              <td
-                class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ document.createdAt | date:'yyyy-MM-dd HH:mm' }}
-              </td>
-              <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                <div class="text-indigo-600 hover:text-indigo-900 cursor-pointer" title="Download {{ document.fileName }}" (click)="downloadFile(document.id,document.fileName)">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
-                    <path
-                      d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.295a.75.75 0 00-1.06 1.06l4.25 4.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 00-1.06-1.06l-2.805 2.805V2.75z" />
-                    <path
-                      d="M14.25 12.75a.75.75 0 000 1.5H16A2.25 2.25 0 0118.25 16v1.25A2.25 2.25 0 0116 19.5H4A2.25 2.25 0 011.75 17.25V16A2.25 2.25 0 014 13.75h1.75a.75.75 0 000-1.5H4a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h12c.414 0 .75-.336.75-.75v-1.5a.75.75 0 00-.75-.75h-1.75z" />
-                  </svg>
-                  <span class="sr-only">Download {{ document.fileName }}</span>
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex justify-center items-center h-64 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm">
+    <svg class="animate-spin h-8 w-8 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+  </div>
+
+  <!-- Documents Table Card -->
+  <div *ngIf="!isLoading()" class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex flex-col">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[800px]">
+        <thead>
+        <tr class="bg-surface-container-low border-b border-outline-variant">
+          <th class="py-3 px-lg font-label-md text-label-md text-on-surface-variant w-1/3">Document Name</th>
+          <th class="py-3 px-md font-label-md text-label-md text-on-surface-variant w-[15%]">Size</th>
+          <th class="py-3 px-md font-label-md text-label-md text-on-surface-variant w-[15%]">Status</th>
+          <th class="py-3 px-md font-label-md text-label-md text-on-surface-variant w-[20%]">Uploaded By</th>
+          <th class="py-3 px-md font-label-md text-label-md text-on-surface-variant w-[17%]">Uploaded Date</th>
+          <th class="py-3 px-md font-label-md text-label-md text-on-surface-variant w-[10%] text-right pr-lg">Action</th>
+        </tr>
+        </thead>
+        <tbody class="font-body-sm text-body-sm text-on-surface divide-y divide-outline-variant/50">
+
+        <tr *ngFor="let document of documents();let i = index" class="hover:bg-surface-container-low transition-colors duration-150 group">
+          <td class="py-4 px-lg flex items-center gap-md">
+            <div class="h-10 w-10 rounded bg-surface-variant flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined">picture_as_pdf</span>
+            </div>
+            <span class="font-medium text-primary truncate max-w-[300px]" [title]="document.fileName">{{ document.fileName }}</span>
+          </td>
+          <td class="py-4 px-md text-on-surface-variant font-data-tabular">{{ formatBytes(document.fileSize) }}</td>
+          <td class="py-4 px-md">
+            <ng-container *ngIf="document.processingStatus === 'PROCESSING' && document.progress; else statusBadge">
+              <div class="w-24">
+                <div class="w-full bg-surface-variant rounded-full h-2">
+                  <div class="bg-secondary h-2 rounded-full transition-all duration-300" [style.width.%]="document.progress"></div>
                 </div>
-              </td>
-            </tr>
-            <!-- Empty state: show only if there are no documents -->
-            <tr *ngIf="documents().length === 0">
-              <td colspan="5" class="py-10 text-center text-sm text-gray-500">No documents uploaded yet.</td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+                <div class="text-[10px] font-label-md uppercase tracking-wider text-secondary mt-1 text-center">{{ document.progress }}%</div>
+              </div>
+            </ng-container>
+            <ng-template #statusBadge>
+                <span [ngClass]="{
+                  'bg-primary-fixed text-on-primary-fixed': document.processingStatus === 'COMPLETED',
+                  'bg-surface-variant text-on-surface-variant': document.processingStatus === 'PENDING',
+                  'bg-error-container text-on-error-container': document.processingStatus === 'FAILED'
+                }" class="inline-flex items-center px-2 py-1 rounded-sm font-label-md text-[10px] uppercase tracking-wider">
+                  {{ document.processingStatus }}
+                </span>
+            </ng-template>
+          </td>
+          <td class="py-4 px-md text-on-surface-variant">{{ document?.user?.fullName || 'System' }}</td>
+          <td class="py-4 px-md text-on-surface-variant font-data-tabular">{{ document.createdAt | date:'yyyy-MM-dd HH:mm' }}</td>
+          <td class="py-4 px-md text-right pr-lg">
+            <button *ngIf="!document?.isLoading" (click)="downloadFile(document.id, document.fileName,i)" aria-label="Download" [title]="'Download ' + document.fileName" class="text-secondary hover:text-primary transition-colors p-sm rounded-full hover:bg-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary-container">
+              <span class="material-symbols-outlined">download</span>
+            </button>
+            <div *ngIf="!!document?.isLoading" class="flex justify-center items-center h-5">
+              <svg class="animate-spin h-5 w-5 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Empty state -->
+        <tr *ngIf="documents().length === 0">
+          <td colspan="6" class="py-10 text-center font-body-sm text-on-surface-variant">No documents uploaded yet.</td>
+        </tr>
+
+        </tbody>
+      </table>
+    </div>
+    <!-- Optional: Table Footer / Pagination Area -->
+    <div class="bg-surface-container-lowest border-t border-outline-variant px-lg py-sm flex items-center justify-between" *ngIf="documents().length > 0">
+      <span class="font-body-sm text-body-sm text-on-surface-variant">Showing {{ documents().length }} document(s)</span>
     </div>
   </div>
 </div>

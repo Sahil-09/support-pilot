@@ -5,7 +5,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { io, Socket } from 'socket.io-client';
 import { ApiClient, Document, DocumentStatus } from '../../../api-client';
 import { RouterLink } from '@angular/router';
-import { debounce, distinctUntilChanged, take } from 'rxjs';
+import { debounce, distinctUntilChanged, take, finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 @Component({
@@ -16,6 +16,7 @@ import { environment } from '../../../../environments/environment';
 })
 export class DocumentsListing implements OnDestroy, OnInit {
   documents: WritableSignal<Document[]> = signal([]);
+  isLoading = signal(true);
 
   private dialog = inject(MatDialog);
   private location = inject(Location);
@@ -62,9 +63,12 @@ export class DocumentsListing implements OnDestroy, OnInit {
   }
 
   refreshDocuments() {
-    this.apiClient.getDocuments().subscribe((res: Document[]) => {
-      this.documents.set(res);
-    });
+    this.isLoading.set(true);
+    this.apiClient.getDocuments()
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe((res: Document[]) => {
+        this.documents.set(res);
+      });
   }
 
   openModal() {
@@ -87,12 +91,19 @@ export class DocumentsListing implements OnDestroy, OnInit {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
   }
 
-  downloadFile(id: string, fileName: string) {
+  downloadFile(id: string, fileName: string,i:number) {
+    this.documents.update((docs) =>
+      docs.map((doc, index) => (index === i ? { ...doc, isLoading: true } : doc)),
+    );
     this.apiClient
       .getDocumentUrl(id)
-      .pipe(take(1))
+      .pipe(
+        take(1))
       .subscribe(async (res) => {
         await this.download(res.url, fileName);
+        this.documents.update((docs) =>
+          docs.map((doc, index) => (index === i ? { ...doc, isLoading: false } : doc)),
+        );
       });
   }
 

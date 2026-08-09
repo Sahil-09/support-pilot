@@ -1,80 +1,123 @@
-<div class="p-4">
+<!-- Page Content -->
+<main class="flex-1 p-8 lg:p-10 max-w-[1440px] mx-auto w-full">
   @if (isLoading) {
-    <div class="text-center py-10 text-gray-500">Loading feedback details...</div>
+    <!-- Full screen loader -->
+    <div class="flex justify-center items-center h-64">
+      <svg class="animate-spin h-8 w-8 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+    </div>
   }
 
-  <div *ngIf="feedback && !isLoading" class="max-w-4xl mx-auto bg-white shadow-xl rounded-lg p-6">
-
-    <a routerLink="/" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium mb-4 block">
-      &larr; Back to Dashboard
-    </a>
-
-    <h1 class="text-3xl font-extrabold text-gray-900 mb-4 border-b pb-2">{{ feedback.title }}</h1>
-
-    <!-- Metadata Grid -->
-    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-8 mb-6">
-      <div class="sm:col-span-1">
-        <dt class="text-sm font-medium text-gray-500">Feedback ID</dt>
-        <dd class="mt-1 text-sm font-semibold text-gray-900">#{{ feedback.id }}</dd>
-      </div>
-      <div class="sm:col-span-1">
-        <dt class="text-sm font-medium text-gray-500">Date Received</dt>
-        <dd class="mt-1 text-sm text-gray-900">{{ feedback.createdAt | date:'medium' }}</dd>
-      </div>
-      <div class="sm:col-span-1">
-        <dt class="text-sm font-medium text-gray-500">Sentiment</dt>
-        <dd class="mt-1 text-sm">
-          <span [ngClass]="getSentimentColor()" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset">
-            {{ feedback.sentiment }}
-          </span>
-        </dd>
-      </div>
-      <div class="sm:col-span-1">
-        <dt class="text-sm font-medium text-gray-500">Analysis Status</dt>
-        <dd class="mt-1 text-sm">
-          <span [ngClass]="{
-              'bg-purple-100 text-purple-800 ring-purple-500/10': !!feedback.analyze,
-              'bg-yellow-100 text-yellow-800 ring-yellow-500/10': !feedback.analyze
-            }" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset">
-            {{ feedback.analyze ? 'ANALYZED' :'PENDING' }}
-          </span>
-        </dd>
-      </div>
-      <div class="sm:col-span-1">
-        <dt class="text-sm font-medium text-gray-500">Sentiment</dt>
-        <dd class="mt-1 text-sm">
-          <span [ngClass]="getSeverityColor()" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset">
-            {{ feedback.severity }}
-          </span>
-        </dd>
-      </div>
-    </dl>
-
-    <!-- Summary / Detailed Content -->
-    @if (feedback.feedBackText) {
-      <div class="pb-4">
-        <h2 class="text-xl font-semibold text-gray-700 mb-2 border-t pt-4">Feedback</h2>
-        <div class="mt-1 p-4 bg-gray-50 rounded-md border border-gray-200">
-          <p class="text-gray-700 whitespace-pre-wrap">{{ feedback.feedBackText }}</p>
-        </div>
-      </div>
-    }
-    <div class="pb-4">
-      <h2 class="text-xl font-semibold text-gray-700 mb-2 border-t pt-4">Summary</h2>
-      <div class="mt-1 p-4 bg-gray-50 rounded-md border border-gray-200">
-        <p class="text-gray-700 whitespace-pre-wrap">{{ feedback.summarize }}</p>
-      </div>
+  <div *ngIf="feedback && !isLoading">
+    <!-- Navigation Context & Header -->
+    <div class="mb-8 flex flex-col gap-4">
+      <a routerLink="/" class="inline-flex items-center text-secondary hover:text-secondary-fixed-dim transition-colors duration-200 group w-fit cursor-pointer">
+        <span class="material-symbols-outlined mr-2 text-xl group-hover:-translate-x-1 transition-transform">arrow_back</span>
+        <span class="font-label-md text-label-md">Back to Dashboard</span>
+      </a>
+      <h1 class="font-display-lg text-display-lg text-primary">{{ feedback.title }}</h1>
     </div>
 
-    @if (feedback.replySuggestion) {
-      <div class="pb-4">
-        <h2 class="text-xl font-semibold text-gray-700 mb-2 border-t pt-4">Reply Suggestion</h2>
-        <div class="mt-1 p-4 bg-gray-50 rounded-md border border-gray-200">
-          <p class="text-gray-700 whitespace-pre-wrap">{{ feedback.replySuggestion }}</p>
+    <!-- Two Column Layout Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+      <!-- Left Column (Core Content) -->
+      <div class="xl:col-span-2 space-y-8">
+        
+        <section *ngIf="feedback.feedBackText" class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+          <div class="p-6 sm:p-8">
+            <h2 class="font-headline-md text-headline-md text-primary mb-6">Feedback</h2>
+            <p class="font-body-lg text-body-lg text-on-surface leading-relaxed whitespace-pre-wrap">{{ feedback.feedBackText }}</p>
+          </div>
+        </section>
+
+        <section *ngIf="feedback.summarize" class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+          <div class="p-6 sm:p-8">
+            <h2 class="font-headline-md text-headline-md text-primary mb-6">Summary</h2>
+            <p class="font-body-lg text-body-lg text-on-surface leading-relaxed whitespace-pre-wrap">{{ feedback.summarize }}</p>
+          </div>
+        </section>
+
+        <!-- Reply Suggestion Section (Highlighted) -->
+        <section *ngIf="feedback.replySuggestion" class="bg-gradient-to-br from-surface-container-lowest to-surface-container-high rounded-xl border border-secondary-fixed-dim shadow-sm overflow-hidden relative">
+          <!-- Subtle decorative element -->
+          <div class="absolute top-0 right-0 w-32 h-32 bg-secondary-container/10 rounded-bl-full blur-2xl pointer-events-none"></div>
+          
+          <div class="p-6 sm:p-8 relative z-10">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="font-headline-md text-headline-md text-primary flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+                Reply Suggestion
+              </h2>
+            </div>
+            <p class="font-body-lg text-body-lg text-on-surface leading-relaxed mb-8 bg-surface-container-lowest/80 p-6 rounded-lg border border-outline-variant/50 backdrop-blur-sm whitespace-pre-wrap">{{ feedback.replySuggestion }}</p>
+            <div class="flex justify-end gap-3">
+              <button class="inline-flex items-center px-5 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-container-low hover:border-secondary transition-all shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-lg mr-2">content_copy</span>
+                Copy Suggestion
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column (Metadata Sidebar) -->
+      <div class="xl:col-span-1">
+        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 sm:p-8 sticky top-24">
+          <h3 class="font-headline-md text-headline-md text-primary mb-6 border-b border-outline-variant pb-4">Context</h3>
+          <div class="space-y-6">
+            <!-- ID -->
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant mb-1 uppercase tracking-wider">Feedback ID</p>
+              <p class="font-data-tabular text-data-tabular text-on-surface font-semibold bg-surface-container-low px-3 py-1.5 rounded-md inline-block border border-outline-variant/30">#{{ feedback.id }}</p>
+            </div>
+            <!-- Date -->
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant mb-1 uppercase tracking-wider">Date Received</p>
+              <p class="font-body-md text-body-md text-on-surface font-medium">{{ feedback.createdAt | date:'medium' }}</p>
+            </div>
+            
+            <hr class="border-outline-variant" />
+            
+            <!-- Sentiment & Severity -->
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant mb-3 uppercase tracking-wider">Analysis</p>
+              <div class="flex flex-wrap gap-2">
+                <span *ngIf="feedback.sentiment" [ngClass]="getSentimentClasses()" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border tracking-wide">
+                  <span class="w-1.5 h-1.5 rounded-full mr-2" [ngClass]="getDotColor(feedback.sentiment)"></span>
+                  {{ feedback.sentiment }}
+                </span>
+                
+                <span *ngIf="feedback.severity" [ngClass]="getSeverityClasses()" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border tracking-wide">
+                  <span class="w-1.5 h-1.5 rounded-full mr-2" [ngClass]="getDotColor(feedback.severity)"></span>
+                  {{ feedback.severity }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant mb-3 uppercase tracking-wider">Analysis Status</p>
+              <span [ngClass]="{
+                  'bg-secondary-fixed text-on-secondary-fixed border-secondary-fixed-dim/50': !!feedback.analyze,
+                  'bg-surface-variant text-on-surface border-outline-variant/50': !feedback.analyze
+                }" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border tracking-wide">
+                <span class="material-symbols-outlined text-[14px] mr-1.5" *ngIf="feedback.analyze">check_circle</span>
+                <span class="material-symbols-outlined text-[14px] mr-1.5" *ngIf="!feedback.analyze">pending</span>
+                {{ feedback.analyze ? 'ANALYZED' : 'PENDING' }}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
-    }
-
+    </div>
   </div>
-  <div *ngIf="!feedback && !isLoading" class="text-center py-10 text-red-500">Feedback not found.</div>
-</div>
+
+  <div *ngIf="!feedback && !isLoading" class="flex flex-col items-center justify-center py-20 text-center">
+    <span class="material-symbols-outlined text-6xl text-on-surface-variant mb-4 opacity-50">search_off</span>
+    <h3 class="font-headline-md text-headline-md text-primary mb-2">Feedback not found</h3>
+    <p class="font-body-md text-body-md text-on-surface-variant max-w-md">We couldn't find the requested feedback detail. It may have been deleted or the link is incorrect.</p>
+    <a routerLink="/" class="mt-6 bg-secondary text-on-secondary font-label-md text-label-md px-6 py-2.5 rounded-lg hover:bg-opacity-90 transition-opacity">Return to Dashboard</a>
+  </div>
+</main>

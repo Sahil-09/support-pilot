@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-sign-in',
@@ -12,6 +13,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class SignIn implements OnInit {
   signInForm!: FormGroup;
+  isLoading = false;
 
   constructor(
     private fb: FormBuilder,
@@ -28,16 +30,19 @@ export class SignIn implements OnInit {
 
   onSubmit() {
     if (this.signInForm.valid) {
-      this.authService.signIn(this.signInForm.value).subscribe({
-        next: (response) => {
-          console.log('Sign In successful', response);
-          this.router.navigate(['/']);
-        },
-        error: (err) => {
-          console.error('Sign In failed', err);
-          alert('Sign In failed. Invalid email or password.');
-        },
-      });
+      this.isLoading = true;
+      this.authService.signIn(this.signInForm.value)
+        .pipe(finalize(() => this.isLoading = false))
+        .subscribe({
+          next: (response) => {
+            console.log('Sign In successful', response);
+            this.router.navigate(['/']);
+          },
+          error: (err) => {
+            console.error('Sign In failed', err);
+            alert('Sign In failed. Invalid email or password.');
+          },
+        });
     } else {
       this.signInForm.markAllAsTouched();
     }

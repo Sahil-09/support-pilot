@@ -42,31 +42,35 @@ export class FeedbackPage implements OnInit {
     // --- MOCK API CALL END ---
   }
 
-  getSentimentColor(): string {
+  getSentimentClasses(): string {
     if (!this.feedback) return '';
     switch (this.feedback.sentiment) {
       case 'POSITIVE':
-        return 'bg-green-100 text-green-800';
+        return 'bg-[#16a34a]/10 text-[#16a34a] border-[#16a34a]/30';
       case 'NEGATIVE':
-        return 'bg-red-100 text-red-800';
+        return 'bg-error-container text-on-error-container border-error-container/50';
       case 'NEUTRAL':
-        return 'bg-gray-100 text-gray-800';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-surface-variant text-on-surface border-outline-variant/50';
     }
   }
 
-  getSeverityColor(): string {
+  getSeverityClasses(): string {
     if (!this.feedback) return '';
     switch (this.feedback.severity) {
       case 'LOW':
-        return 'bg-green-100 text-green-800';
+        return 'bg-[#16a34a]/10 text-[#16a34a] border-[#16a34a]/30';
       case 'HIGH':
-        return 'bg-red-100 text-red-800';
+        return 'bg-error-container text-on-error-container border-error-container/50';
       case 'NORMAL':
-        return 'bg-gray-100 text-gray-800';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-surface-variant text-on-surface border-outline-variant/50';
     }
+  }
+
+  getDotColor(type: string): string {
+    if (type === 'POSITIVE' || type === 'LOW') return 'bg-[#16a34a]';
+    if (type === 'NEGATIVE' || type === 'HIGH') return 'bg-error';
+    return 'bg-on-surface-variant';
   }
 }
