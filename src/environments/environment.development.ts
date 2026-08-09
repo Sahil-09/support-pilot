@@ -1,4 +1,4 @@
 export const environment = {
-  API_URL: 'http://localhost:3300/api',
-  SOCKET_URL: 'http://localhost:3300',
+  API_URL: 'https://supportpilot-api.vercel.app/api',
+  SOCKET_URL: 'https://supportpilot-api.vercel.app',
 };
