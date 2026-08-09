@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { tap } from 'rxjs';
+import { finalize, tap } from 'rxjs';
 
 @Component({
   selector: 'app-sign-up',
@@ -13,6 +13,7 @@ import { tap } from 'rxjs';
 })
 export class SignUp implements OnInit {
   signUpForm!: FormGroup;
+  isLoading = false;
 
   constructor(
     private fb: FormBuilder,
@@ -32,18 +33,21 @@ export class SignUp implements OnInit {
 
   onSubmit() {
     if (this.signUpForm.valid) {
+      this.isLoading = true;
       const { firstName, lastName, email, password } = this.signUpForm.value;
 
-      this.authService.signUp({ firstName, lastName, email, password }).subscribe({
-        next: (response) => {
-          console.log('Sign Up successful', response);
-          this.router.navigate(['/']);
-        },
-        error: (err) => {
-          console.error('Sign Up failed', err);
-          alert('Sign Up failed. Please check your credentials or try again later.');
-        }
-      });
+      this.authService.signUp({ firstName, lastName, email, password })
+        .pipe(finalize(() => this.isLoading = false))
+        .subscribe({
+          next: (response) => {
+            console.log('Sign Up successful', response);
+            this.router.navigate(['/']);
+          },
+          error: (err) => {
+            console.error('Sign Up failed', err);
+            alert('Sign Up failed. Please check your credentials or try again later.');
+          }
+        });
     } else {
       this.signUpForm.markAllAsTouched();
     }

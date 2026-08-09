@@ -1,9 +1,8 @@
 import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TitleCasePipe } from '@angular/common';
 import { ApiClient } from '../../../../api-client';
-import { MatDialogRef } from '@angular/material/dialog'; // TitleCasePipe is used in the template
+import { MatDialogRef } from '@angular/material/dialog';
 
 interface FileData {
   file: File;
@@ -14,7 +13,7 @@ interface FileData {
 
 @Component({
   selector: 'app-document-upload',
-  imports: [CommonModule, FormsModule, TitleCasePipe], // Updated imports
+  imports: [CommonModule, FormsModule], // Updated imports
   templateUrl: './document-upload.html',
   styleUrl: './document-upload.css',
 })
@@ -85,5 +84,9 @@ export class DocumentUpload {
 
   removeFile(index: number): void {
     this.selectedFiles.splice(index, 1);
+  }
+
+  close(): void {
+    this.matDialogRef.close();
   }
 }

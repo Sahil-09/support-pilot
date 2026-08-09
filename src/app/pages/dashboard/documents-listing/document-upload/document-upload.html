@@ -1,64 +1,67 @@
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <h1 class="text-3xl font-bold tracking-tight text-gray-900 mb-6">Document Upload</h1>
-
-  <!-- Dropzone Area -->
-  <div class="border-2 border-dashed border-gray-300 rounded-lg p-10 text-center transition duration-300 ease-in-out hover:border-indigo-500 hover:bg-indigo-50/50"
-       (dragover)="$event.preventDefault()"
-       (dragleave)="$event.preventDefault()"
-       (drop)="$event.preventDefault(); onFileSelected($event)">
-
-    <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-    <span class="mt-2 block text-sm font-semibold text-gray-900">
-      Drag and drop files here
-    </span>
-    <p class="text-xs text-gray-500">PDF, DOCX, XLSX (up to 10MB per file)</p>
-
-    <div class="mt-4">
-      <!-- Hidden file input triggered by the label -->
-      <label for="file-upload" class="cursor-pointer rounded-md bg-white px-3 py-2 text-sm font-semibold text-indigo-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
-        Click to select files
-      </label>
-      <input id="file-upload" type="file" multiple="true" accept="application/pdf" class="sr-only" (change)="onFileSelected($event)" />
-    </div>
+<div class="bg-surface-container-lowest w-full h-full flex flex-col font-body-md text-body-md">
+  <!-- Modal Header -->
+  <div class="p-xl pb-lg flex justify-between items-center shrink-0">
+    <h3 class="font-headline-lg text-headline-lg text-on-surface m-0">Document Upload</h3>
+    <button aria-label="Close modal" (click)="close()" class="text-on-surface-variant hover:text-on-surface transition-colors rounded-full p-1 hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-secondary-container">
+      <span class="material-symbols-outlined">close</span>
+    </button>
   </div>
+  
+  <!-- Modal Body -->
+  <div class="p-xl pt-0 flex-1 flex flex-col gap-lg overflow-y-auto min-h-[300px]">
+    <!-- Drag & Drop Zone -->
+    <div class="border-2 border-dashed border-outline-variant rounded-xl p-xl flex flex-col items-center justify-center text-center bg-surface-container-lowest hover:bg-surface-container-low transition-colors cursor-pointer group"
+         (dragover)="$event.preventDefault()"
+         (dragleave)="$event.preventDefault()"
+         (drop)="$event.preventDefault(); onFileSelected($event)"
+         (click)="fileInput.click()">
+      <div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mb-md group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-3xl text-secondary">upload_file</span>
+      </div>
+      <p class="font-headline-md text-headline-md text-on-surface mb-xs">Drag and drop files here</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mb-lg">PDF, DOCX, XLSX (up to 10MB per file)</p>
+      <button class="border border-outline-variant text-secondary font-label-md text-label-md px-lg py-sm rounded-lg hover:bg-surface-container-low transition-colors outline-none pointer-events-none">
+        Click to select files
+      </button>
+      <input #fileInput id="file-upload" type="file" multiple="true" accept="application/pdf" class="sr-only" (change)="onFileSelected($event)" />
+    </div>
 
-  <!-- File List Area -->
-  <div *ngIf="selectedFiles.length > 0" class="mt-8 bg-white shadow-lg rounded-xl overflow-hidden">
-    <ul role="list" class="divide-y divide-gray-200">
-      <li *ngFor="let fileData of selectedFiles; let i = index" class="px-6 py-4 flex items-center justify-between space-x-4">
-        <div class="flex items-center space-x-4 min-w-0 flex-1">
-          <svg class="h-5 w-5 text-indigo-500 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M15.625 4.5l-3.375-3.375H5.875A1.875 1.875 0 004 3v14c0 1.037.84 1.875 1.875 1.875h8.25A1.875 1.875 0 0016 17V6.75a1.875 1.875 0 00-.375-1.125zM12.5 5.5l3.375 3.375V6.75h-3.375V5.5z" clip-rule="evenodd" />
-          </svg>
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-medium text-gray-900 truncate">{{ fileData.name }}</p>
-            <p class="text-sm text-gray-500">{{ formatBytes(fileData.size) }}</p>
+    <!-- File List Area -->
+    <div class="flex flex-col gap-sm" *ngIf="selectedFiles.length > 0">
+      <div *ngFor="let fileData of selectedFiles; let i = index" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md flex items-center gap-md">
+        <div class="w-10 h-10 rounded bg-secondary-container/10 flex items-center justify-center flex-shrink-0 text-secondary">
+          <span class="material-symbols-outlined">description</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-body-md text-body-md text-on-surface font-medium truncate">{{ fileData.name }}</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="font-body-sm text-body-sm text-on-surface-variant">{{ formatBytes(fileData.size) }}</span>
+            <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+            <span class="font-label-md text-label-md uppercase" [ngClass]="{
+              'text-secondary': fileData.status === 'pending' || fileData.status === 'ready',
+              'text-[#16a34a]': fileData.status === 'complete',
+              'text-error': fileData.status === 'error'
+            }">{{ fileData.status }}</span>
           </div>
         </div>
-
-        <div class="flex items-center space-x-4">
-          <span class="text-sm font-medium" [ngClass]="{
-            'text-indigo-600': fileData.status === 'pending',
-            'text-blue-600': fileData.status === 'uploading',
-            'text-green-600': fileData.status === 'complete',
-            'text-red-600': fileData.status === 'error'
-          }">
-            {{ fileData.status | titlecase }}
-          </span>
-
-        </div>
-      </li>
-    </ul>
-
-    <!-- Submit Button -->
-    <div class="p-6 border-t border-gray-200 flex justify-end">
-      <button (click)="uploadDocuments()"
-              [disabled]="selectedFiles.length === 0 || selectedFiles.some(f => f.status === 'uploading') || isLoading"
-              class="cursor-pointer rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
-        Upload {{ selectedFiles.length }} Documents
-      </button>
+        <button aria-label="Remove file" (click)="removeFile(i)" class="text-on-surface-variant hover:text-error transition-colors p-2 focus:outline-none rounded-full hover:bg-surface-variant">
+          <span class="material-symbols-outlined text-xl">delete</span>
+        </button>
+      </div>
     </div>
+  </div>
+  
+  <!-- Modal Footer -->
+  <div class="p-xl bg-surface border-t border-outline-variant flex justify-end shrink-0">
+    <button (click)="uploadDocuments()"
+            [disabled]="selectedFiles.length === 0 || isLoading"
+            class="bg-secondary text-on-secondary font-label-md text-label-md px-xl py-md rounded-lg hover:bg-opacity-90 transition-opacity shadow-sm active:scale-95 disabled:opacity-50 flex items-center gap-2">
+      <svg *ngIf="isLoading" class="animate-spin h-4 w-4 text-on-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span *ngIf="isLoading">Uploading...</span>
+      <span *ngIf="!isLoading">Upload {{ selectedFiles.length }} Document<ng-container *ngIf="selectedFiles.length !== 1">s</ng-container></span>
+    </button>
   </div>
 </div>

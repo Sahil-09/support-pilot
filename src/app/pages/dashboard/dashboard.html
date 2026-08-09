@@ -1,87 +1,190 @@
-<div class="p-4">
-  <div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold text-gray-900">Feedbacks Dashboard</h1>
-    <a routerLink="documents" class="text-indigo-600 hover:text-indigo-900 text-sm font-semibold">Go to Documents
-      &rarr;</a>
+<div class="font-body-md text-body-md text-on-background antialiased flex h-screen overflow-hidden">
+  <!-- SideNavBar -->
+  <nav class="bg-surface font-body-md text-body-md h-screen w-64 fixed left-0 top-0 border-r border-outline-variant flex flex-col h-full p-md z-50">
+  <div class="flex items-center mb-xl">
+  <div>
+  <h1 class="font-headline-md text-headline-md font-bold text-primary leading-none">Support-Pilot</h1>
+  <p class="font-body-sm text-body-sm text-on-surface-variant">Feedback AI Insight</p>
+  </div>
+  </div>
+  <div class="flex-grow space-y-sm">
+  <a class="flex items-center px-4 py-3 bg-secondary-container text-on-secondary-container font-semibold rounded-lg active:scale-95 transition-transform group" routerLink="/">
+  <span class="material-symbols-outlined mr-3">dashboard</span>
+  <span>Dashboard</span>
+  </a>
+  <a class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200 rounded-lg active:scale-95 transition-transform group" routerLink="documents">
+  <span class="material-symbols-outlined mr-3 group-hover:text-secondary">description</span>
+  <span>Documents</span>
+  </a>
+  </div>
+  <button class="mt-auto w-full bg-secondary hover:bg-[#3d34bd] text-white py-3 rounded-lg font-semibold flex items-center justify-center transition-colors active:scale-95 shadow-sm" (click)="openDownload()">
+  <span class="material-symbols-outlined mr-2">upload</span>
+              Upload Document
+          </button>
+  </nav>
+  <!-- Main Content Area -->
+  <div class="flex-1 ml-64 flex flex-col h-screen overflow-hidden relative">
+  <!-- TopNavBar -->
+  <header class="bg-surface-container-lowest font-label-md text-label-md fixed top-0 right-0 w-[calc(100%-16rem)] z-40 border-b border-outline-variant flex justify-end items-center px-lg py-sm h-16">
+    <div class="flex items-center space-x-md relative">
+      <!-- Invisible Overlay to handle clicks outside the dropdown -->
+      <div *ngIf="isDropdownOpen" (click)="isDropdownOpen = false" class="fixed inset-0 z-40 cursor-default"></div>
+      
+      <!-- Profile Button -->
+      <div (click)="isDropdownOpen = !isDropdownOpen" class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-secondary-container transition-all z-50 relative select-none">
+        <span class="material-symbols-outlined text-primary">person</span>
+      </div>
+
+      <!-- Dropdown Menu -->
+      <div *ngIf="isDropdownOpen" class="absolute right-0 top-10 mt-2 w-48 bg-surface-container-lowest rounded-lg shadow-lg border border-outline-variant z-50 py-1 font-body-sm text-body-sm overflow-hidden select-none">
+        <div class="px-4 py-3 border-b border-outline-variant/50">
+          <p class="text-on-surface font-medium">Account Settings</p>
+        </div>
+        <button (click)="logout()" class="w-full text-left px-4 py-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-colors flex items-center gap-2 outline-none">
+          <span class="material-symbols-outlined text-sm">logout</span>
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- Dashboard Canvas -->
+  <main class="flex-1 overflow-y-auto pt-24 px-margin-desktop pb-margin-desktop">
+  <div class="max-w-[1440px] mx-auto">
+  <div class="flex justify-between items-end mb-xl">
+  <div>
+  <h2 class="font-headline-lg text-headline-lg text-primary mb-xs">Feedbacks Dashboard</h2>
+  <p class="font-body-md text-body-md text-on-surface-variant">Overview of system feedback and sentiment analysis.</p>
+  </div>
+  <a class="text-secondary hover:text-on-secondary-fixed-variant font-semibold flex items-center transition-colors" routerLink="documents">
+                          Go to Documents
+                          <span class="material-symbols-outlined ml-1 text-sm">arrow_forward</span>
+  </a>
   </div>
 
-  <!-- Stats Bar -->
-  <div class="grid grid-cols-1 gap-5 sm:grid-cols-5 mb-8">
-    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
-      <dt class="text-sm font-medium text-gray-500 truncate">Total Feedbacks</dt>
-      <dd class="mt-1 text-3xl font-semibold text-gray-900">{{ stats.total }}</dd>
-    </div>
-    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
-      <dt class="text-sm font-medium text-gray-500 truncate text-green-600">Positive</dt>
-      <dd class="mt-1 text-3xl font-semibold text-green-600">{{ stats.positive }}</dd>
-    </div>
-    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
-      <dt class="text-sm font-medium text-gray-500 truncate text-red-600">Negative</dt>
-      <dd class="mt-1 text-3xl font-semibold text-red-600">{{ stats.negative }}</dd>
-    </div>
-    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
-      <dt class="text-sm font-medium text-gray-500 truncate text-gray-600">Neutral</dt>
-      <dd class="mt-1 text-3xl font-semibold text-gray-600">{{ stats.neutral }}</dd>
-    </div>
-    <div class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border border-gray-200">
-      <dt class="text-sm font-medium text-gray-500 truncate text-purple-600">AI Analyzed</dt>
-      <dd class="mt-1 text-3xl font-semibold text-purple-600">{{ stats.aiAnalyzed }}</dd>
-    </div>
+  <div *ngIf="isLoading" class="flex justify-center items-center h-64">
+    <svg class="animate-spin h-8 w-8 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
   </div>
 
-  <!-- Feedbacks Listing -->
-  <div class="flow-root mt-8">
-    <h2 class="text-xl font-semibold text-gray-900 mb-4">Latest Feedbacks</h2>
-    <div class="overflow-x-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-      <table class="min-w-full divide-y divide-gray-300">
-        <thead class="bg-gray-50">
-        <tr>
-          <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">ID</th>
-          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Subject</th>
-          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Sentiment</th>
-          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Analysis Status</th>
-          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
-          <th scope="col" class="relative py-3.5 pl-3 pr-4 text-center sm:pr-6">Action</th>
-        </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-200 bg-white">
-        <tr *ngFor="let feedback of feedbacks">
-          <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ feedback.id }}</td>
-          <td class="max-w-xs truncate text-sm text-gray-500 px-3 py-4" [title]="feedback.title">{{ feedback.title }}
-          </td>
-          <td class="whitespace-nowrap px-3 py-4 text-sm">
-            @if (feedback.sentiment) {
+  <ng-container *ngIf="!isLoading">
+  <!-- Metrics Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-md mb-2xl">
+  <!-- Total -->
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col justify-between">
+  <span class="font-body-sm text-body-sm text-on-surface-variant mb-sm">Total Feedbacks</span>
+  <span class="font-display-lg text-display-lg text-primary">{{ stats.total }}</span>
+  </div>
+  <!-- Positive -->
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col justify-between relative overflow-hidden group">
+  <div class="absolute inset-0 bg-secondary opacity-0 group-hover:opacity-5 transition-opacity"></div>
+  <span class="font-body-sm text-body-sm text-on-surface-variant mb-sm flex items-center">
+                              Positive
+                              <span class="material-symbols-outlined text-[#16a34a] ml-2 text-sm">trending_up</span>
+  </span>
+  <span class="font-display-lg text-display-lg text-[#16a34a]">{{ stats.positive }}</span>
+  </div>
+  <!-- Negative -->
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col justify-between">
+  <span class="font-body-sm text-body-sm text-on-surface-variant mb-sm flex items-center">
+                              Negative
+                               <span class="material-symbols-outlined text-error ml-2 text-sm">trending_down</span>
+  </span>
+  <span class="font-display-lg text-display-lg text-error">{{ stats.negative }}</span>
+  </div>
+  <!-- Neutral -->
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col justify-between">
+  <span class="font-body-sm text-body-sm text-on-surface-variant mb-sm">Neutral</span>
+  <span class="font-display-lg text-display-lg text-on-surface-variant">{{ stats.neutral }}</span>
+  </div>
+  <!-- AI Analyzed -->
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col justify-between bg-gradient-to-br from-surface-container-lowest to-surface-container-low border-secondary-fixed-dim">
+  <span class="font-body-sm text-body-sm text-secondary font-semibold mb-sm flex items-center">
+  <span class="material-symbols-outlined mr-1 text-sm">psychology</span>
+                              AI Analyzed
+                          </span>
+  <span class="font-display-lg text-display-lg text-secondary">{{ stats.aiAnalyzed }}</span>
+  </div>
+  </div>
+  <!-- Latest Feedbacks Section -->
+  <div>
+  <div class="flex justify-between items-center mb-md">
+  <h3 class="font-headline-md text-headline-md text-primary">Latest Feedbacks</h3>
+  <div class="flex space-x-2">
+  <button class="p-2 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface-variant transition-colors">
+  <span class="material-symbols-outlined text-sm">filter_list</span>
+  </button>
+  <button class="p-2 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface-variant transition-colors">
+  <span class="material-symbols-outlined text-sm">download</span>
+  </button>
+  </div>
+  </div>
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+  
+  <!-- Empty State -->
+  <div *ngIf="feedbacks.length === 0" class="flex flex-col items-center justify-center py-2xl px-lg text-center">
+  <div class="w-48 h-48 mb-lg opacity-80" data-alt="A minimalist, modern vector illustration of an empty inbox or clipboard with a magnifying glass, in a light mode corporate style using soft blue and slate tones, denoting a state where no data is currently available." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB0_RRF6QvC3RLUVRju4fz0kLHZzy8XbxD-uK9hyz0_9XtVhHB0iVNwrK9q0YxBe3EshDuYNEDE99L75rRtT5ci8I3JCTySaCXy5JH0-R4Mb-nW0eTuZpuoNtmu1Gk8NBkrM_V06xXRWy-wx8jMV372KxCtTOyXm6qtPu0e-bNApEiZ_Bsbb4I2zVV7rQnHUCx-B2q6MJSpntU6rxQbAcTwmyCMNJCFAiALu41JhHKk471cSUYHcYtyOw'); background-size: contain; background-repeat: no-repeat; background-position: center;"></div>
+  <h4 class="font-headline-md text-headline-md text-primary mb-sm">No feedbacks found</h4>
+  <p class="font-body-md text-body-md text-on-surface-variant max-w-md">There are currently no feedback entries matching your criteria. New submissions will appear here once processed.</p>
+  <button class="mt-lg px-6 py-2 border border-outline-variant rounded-lg font-semibold text-primary hover:bg-surface-container-low transition-colors">
+                                  Refresh View
+                              </button>
+  </div>
+  
+  <!-- Table for Feedbacks -->
+  <div class="overflow-x-auto" *ngIf="feedbacks.length > 0">
+    <table class="min-w-full divide-y divide-outline-variant">
+      <thead class="bg-surface-container-low">
+      <tr>
+        <th scope="col" class="py-3.5 pl-4 pr-3 text-left font-label-md text-label-md text-on-surface-variant sm:pl-6">ID</th>
+        <th scope="col" class="px-3 py-3.5 text-left font-label-md text-label-md text-on-surface-variant">Subject</th>
+        <th scope="col" class="px-3 py-3.5 text-left font-label-md text-label-md text-on-surface-variant">Sentiment</th>
+        <th scope="col" class="px-3 py-3.5 text-left font-label-md text-label-md text-on-surface-variant">Analysis Status</th>
+        <th scope="col" class="px-3 py-3.5 text-left font-label-md text-label-md text-on-surface-variant">Date</th>
+        <th scope="col" class="relative py-3.5 pl-3 pr-4 text-center sm:pr-6">Action</th>
+      </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-variant bg-surface-container-lowest">
+      <tr *ngFor="let feedback of feedbacks" class="hover:bg-surface-container-low transition-colors">
+        <td class="whitespace-nowrap py-4 pl-4 pr-3 font-body-sm text-body-sm text-primary sm:pl-6">{{ feedback.id }}</td>
+        <td class="max-w-xs truncate font-body-sm text-body-sm text-on-surface-variant px-3 py-4" [title]="feedback.title">{{ feedback.title }}
+        </td>
+        <td class="whitespace-nowrap px-3 py-4 font-body-sm text-body-sm">
+          @if (feedback.sentiment) {
+            <span [ngClass]="{
+                'bg-[#16a34a]/10 text-[#16a34a] border-[#16a34a]/20': feedback.sentiment === 'POSITIVE',
+                'bg-error/10 text-error border-error/20': feedback.sentiment === 'NEGATIVE',
+                'bg-outline-variant/30 text-on-surface-variant border-outline-variant/50': feedback.sentiment === 'NEUTRAL'
+              }" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold border">
+              {{ feedback.sentiment }}
+            </span>
+          }
+        </td>
+        <td class="whitespace-nowrap px-3 py-4 font-body-sm text-body-sm">
               <span [ngClass]="{
-                  'bg-green-100 text-green-800 ring-green-500/10': feedback.sentiment === 'POSITIVE',
-                  'bg-red-100 text-red-800 ring-red-500/10': feedback.sentiment === 'NEGATIVE',
-                  'bg-gray-100 text-gray-800 ring-gray-500/10': feedback.sentiment === 'NEUTRAL'
-                }" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset">
-                {{ feedback.sentiment }}
+                  'bg-secondary/10 text-secondary border-secondary/20': !!feedback.analyze,
+                  'bg-[#eab308]/10 text-[#eab308] border-[#eab308]/20': !feedback.analyze
+                }" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold border">
+                {{ feedback.analyze ? 'ANALYZED' : 'PENDING' }}
               </span>
-            }
-          </td>
-          <td class="whitespace-nowrap px-3 py-4 text-sm">
-                <span [ngClass]="{
-                    'bg-purple-100 text-purple-800 ring-purple-500/10': !!feedback.analyze,
-                    'bg-yellow-100 text-yellow-800 ring-yellow-500/10': !feedback.analyze
-                  }" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset">
-                  {{ feedback.analyze ? 'ANALYZED' : 'PENDING' }}
-                </span>
-          </td>
-          <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ feedback.createdAt | date:'yyyy-MM-dd' }}
-          </td>
-          <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-center text-sm font-medium sm:pr-6">
-            <a [routerLink]="['/feedback', feedback.id]" class="text-indigo-600 hover:text-indigo-900">
-              View<span class="sr-only">, {{ feedback.title }}</span>
-            </a>
-          </td>
-        </tr>
-        <!-- Empty state if no feedbacks -->
-        <tr *ngIf="feedbacks.length === 0">
-          <td colspan="6" class="py-10 text-center text-sm text-gray-500">No feedbacks found.</td>
-        </tr>
-        </tbody>
-      </table>
-    </div>
+        </td>
+        <td class="whitespace-nowrap px-3 py-4 font-body-sm text-body-sm text-on-surface-variant">{{ feedback.createdAt | date:'yyyy-MM-dd' }}
+        </td>
+        <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-center font-body-sm text-body-sm font-semibold sm:pr-6">
+          <a [routerLink]="['/feedback', feedback.id]" class="text-secondary hover:text-on-secondary-fixed-variant">
+            View
+          </a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  </div>
+  </div>
+  </ng-container>
+  </div>
+  </main>
   </div>
 </div>

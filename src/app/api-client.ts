@@ -25,6 +25,7 @@ export interface Document {
   user?: {
     fullName: string;
   }; // Optional property for progress percentage
+  isLoading?:boolean
 }
 
 export interface FeedbackStats {
